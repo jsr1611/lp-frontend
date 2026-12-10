@@ -19,6 +19,7 @@ import {
   LEAVE_AMOUNTS,
   BirthLeave,
   BirthRecord,
+  BirthRule,
   LeaveDay,
   LeaveType,
   OvertimeEntry,
@@ -534,7 +535,10 @@ export class OvertimeTrackerComponent implements OnInit {
       },
       // Settings from before several births could be recorded hold one under `birth`.
       births: (leave?.births?.length ? leave.births : leave?.birth?.date ? [leave.birth as BirthRecord] : [])
-        .map((b) => ({ date: this.isoDay(b.date), days: b.days ?? 20, name: b.name || "" })),
+        .map((b) => ({
+          date: this.isoDay(b.date), days: b.days ?? 20, name: b.name || "",
+          rule: b.rule || "kr", windowDays: b.windowDays ?? null, maxPeriods: b.maxPeriods ?? null,
+        })),
     };
     // Settings saved before rest-day support have none of these paths. Fill them in
     // rather than trust the server's defaults, so the form never binds to undefined.
@@ -696,7 +700,12 @@ export class OvertimeTrackerComponent implements OnInit {
   }
 
   addBirth(): void {
-    this.settingsForm.leave!.births = [...(this.settingsForm.leave!.births || []), { date: "", days: 20, name: "" }];
+    this.settingsForm.leave!.births = [...(this.settingsForm.leave!.births || []), { date: "", days: 20, name: "", rule: "kr" as BirthRule, windowDays: null, maxPeriods: null }];
+  }
+
+  // Back to Korea's rule: its own 20 days, not whatever the custom rule held.
+  onBirthRuleChange(birth: BirthRecord): void {
+    if (birth.rule === "kr") birth.days = 20;
   }
 
   removeBirth(index: number): void {

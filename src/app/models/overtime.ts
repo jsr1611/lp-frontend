@@ -39,7 +39,13 @@ export interface BirthRecord {
   date: string;           // ISO date of the birth
   days?: number | null;   // allowance; blank = 20
   name?: string;          // optional label, to tell the allowances apart
+  // 'kr': Korea's 출생휴가 (20 days, 120 days to use, 4 periods). 'custom': the
+  // allowance, deadline and period limit below, for anywhere else.
+  rule?: BirthRule;
+  windowDays?: number | null;  // custom: days after the birth to use it in; blank = no deadline
+  maxPeriods?: number | null;  // custom: separate periods allowed; blank = no limit
 }
+export type BirthRule = 'kr' | 'custom';
 
 export interface OvertimeSettings {
   _id?: string;
@@ -326,6 +332,7 @@ export interface LeaveLedger {
 // birth, in up to four periods. Kept apart from the annual ledger.
 export interface BirthLeave {
   name: string | null;
+  rule: BirthRule;
   total: number;
   used: number;
   planned: number;
@@ -336,7 +343,7 @@ export interface BirthLeave {
   deadline: string | null;
   daysLeft: number | null;
   periods: number;
-  maxPeriods: number;
+  maxPeriods: number | null;  // null = no limit
   // Days logged before the birth or past the deadline.
   outOfWindow: number;
 }

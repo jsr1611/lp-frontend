@@ -77,14 +77,16 @@
           <span class="text-muted" [title]="'overtime.leave.birth.periodsHelp' | translate">
             {{ 'overtime.leave.birth.periods' | translate }}
           </span>
-          <span [class.text-danger]="b.periods > b.maxPeriods">{{ b.periods }} / {{ b.maxPeriods }}</span>
+          <span [class.text-danger]="b.maxPeriods !== null && b.periods > b.maxPeriods">
+            {{ b.periods }}@if (b.maxPeriods !== null) { / {{ b.maxPeriods }} }
+          </span>
         }
         @if (b.lapsed) {
           <span class="text-muted">{{ 'overtime.leave.lapsed' | translate }}</span>
           <span class="text-danger">{{ b.lapsed }}</span>
         }
       </div>
-      @if (!b.deadline) {
+      @if (!b.birthDate) {
         <button class="btn btn-sm btn-link px-0" (click)="openSettings.emit()">
           {{ 'overtime.leave.birth.addDate' | translate }}
         </button>
