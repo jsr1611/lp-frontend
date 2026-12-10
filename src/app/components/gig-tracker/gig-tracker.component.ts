@@ -22,6 +22,28 @@ const toMinutes = (hhmm: string) => {
  * payments that settled them. One page per gig job, at /gigs/:jobId (/gigs/new to set
  * one up).
  */
+// Minutes of a shift in the night window, the unpaid break placed mid-shift. Mirrors
+// nightMinutesOf in the backend's lib/gigPay.js.
+function nightMinutesOf(startTime: string | undefined, endTime: string | undefined, breakMinutes: number,
+                        nightStart: string, nightEnd: string): number {
+  if (!startTime || !endTime) return 0;
+  const start = toMinutes(startTime);
+  let end = toMinutes(endTime);
+  if (end <= start) end += MINUTES_PER_DAY;
+  const brk = Math.min(Math.max(0, breakMinutes), end - start);
+  const mid = (start + end) / 2;
+  const ns = toMinutes(nightStart);
+  let ne = toMinutes(nightEnd);
+  if (ne <= ns) ne += MINUTES_PER_DAY;
+  let total = 0;
+  for (const [a, b] of [[start, mid - brk / 2], [mid + brk / 2, end]]) {
+    for (const d of [-1, 0, 1]) {
+      total += Math.max(0, Math.min(b, ne + d * MINUTES_PER_DAY) - Math.max(a, ns + d * MINUTES_PER_DAY));
+    }
+  }
+  return Math.round(total);
+}
+
 @Component({
   selector: "app-gig-tracker",
   templateUrl: "./gig-tracker.component.html",
@@ -171,6 +193,11 @@ export class GigTrackerComponent implements OnInit {
     this.jobForm = this.job
       ? JSON.parse(JSON.stringify({ ...this.job, agencies: this.activeAgencies }))
       : this.blankJob();
+    // Agencies saved before premiums existed have none of these paths.
+    for (const a of this.jobForm.agencies) {
+      a.premiums = { enabled: false, ...(a.premiums || {}) };
+      a.deductions.insuranceOnBasePay = !!a.deductions.insuranceOnBasePay;
+    }
     if (!this.jobForm.agencies.length) this.addAgency();
     this.errorMessage = null;
     this.editing = true;
@@ -189,9 +216,20 @@ export class GigTrackerComponent implements OnInit {
       hourlyRate: null,
       flatAmount: null,
       amountIsNet: false,
-      deductions: { mode: "tax33", rates: {} },
+      deductions: { mode: "tax33", rates: {}, insuranceOnBasePay: false },
+      premiums: { enabled: false },
       paySchedule: { type: "nextDay", payDay: 10, weekday: 5, firstPayDay: 25, secondPayDay: 10 },
     });
+  }
+
+  // The overtime threshold is stored in minutes but entered in hours. Blank = default.
+  overtimeHours(a: Agency): number | null {
+    const m = a.premiums?.overtimeAfterMinutes;
+    return m === null || m === undefined ? null : m / 60;
+  }
+
+  setOvertimeHours(a: Agency, hours: number | string | null): void {
+    a.premiums!.overtimeAfterMinutes = hours === null || hours === "" ? null : Math.round(Number(hours) * 60);
   }
 
   removeAgency(i: number): void {
@@ -270,9 +308,17 @@ export class GigTrackerComponent implements OnInit {
       if (end <= start) end += MINUTES_PER_DAY;
       minutes = Math.max(0, end - start - (Number(s.breakMinutes) || 0));
     }
-    const pay = s.payType === "flat"
-      ? Math.round(Number(s.flatAmount) || 0)
-      : Math.round((minutes / 60) * (Number(s.hourlyRate) || 0));
+    if (s.payType === "flat") return { minutes, pay: Math.round(Number(s.flatAmount) || 0) };
+    const rate = Number(s.hourlyRate) || 0;
+    const p = this.agency(s.agencyId)?.premiums;
+    if (!p?.enabled) return { minutes, pay: Math.round((minutes / 60) * rate) };
+    // Same rules as shiftBreakdown in the backend's lib/gigPay.js.
+    const after = p.overtimeAfterMinutes ?? 480;
+    const ot = Math.max(0, minutes - after);
+    const night = nightMinutesOf(s.startTime, s.endTime, Number(s.breakMinutes) || 0, p.nightStart || "22:00", p.nightEnd || "06:00");
+    const pay = Math.round(((minutes - ot) / 60) * rate)
+      + Math.round((ot / 60) * rate * (p.overtimeMultiplier ?? 1.5))
+      + Math.round((night / 60) * rate * (p.nightExtra ?? 0.5));
     return { minutes, pay };
   }
 
