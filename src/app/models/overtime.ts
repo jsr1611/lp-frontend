@@ -28,6 +28,8 @@ export interface LeaveSettings {
   perMonth?: number;      // flat mode only
   // The balance HR reported on a date, to calibrate a ledger started mid-job.
   balanceAsOf?: { days?: number | null; date?: string };
+  // 배우자 출산휴가 (출생휴가): the child's birth date, and the days the allowance holds.
+  birth?: { date?: string; days?: number | null };
 }
 
 export interface OvertimeSettings {
@@ -248,6 +250,7 @@ export const LEAVE_AMOUNTS = {
   summer: 1,     // 여름휴가
   winter: 1,     // 겨울휴가
   other: 1,      // 기타
+  birth: 1,      // 배우자 출산휴가 (출생휴가): its own allowance, not the annual balance
 } as const;
 export type LeaveType = keyof typeof LEAVE_AMOUNTS;
 
@@ -257,6 +260,8 @@ export interface LeaveDay {
   date: string;  // ISO date
   type?: LeaveType;
   amount: 0.25 | 0.5 | 1;
+  // New records only: log every working day from `date` through this one.
+  endDate?: string;
   note?: string;
   created_at?: string;
   updated_at?: string;
@@ -308,6 +313,24 @@ export interface LeaveLedger {
   nextAnnualGrant: LeaveEvent | null;
 }
 
+// 배우자 출산휴가 (출생휴가): 20 paid days of its own, usable until 120 days after the
+// birth, in up to four periods. Kept apart from the annual ledger.
+export interface BirthLeave {
+  total: number;
+  used: number;
+  planned: number;
+  remaining: number;
+  lapsed: number;
+  birthDate: string | null;
+  // Last day it can be taken on, and days until then. Null without a birth date.
+  deadline: string | null;
+  daysLeft: number | null;
+  periods: number;
+  maxPeriods: number;
+  // Days logged before the birth or past the deadline.
+  outOfWindow: number;
+}
+
 export interface Tenure {
   start: string;
   started: boolean;
@@ -348,6 +371,8 @@ export interface OvertimeOverview {
   today?: string;
   tenure: Tenure | null;
   leave: LeaveLedger | null;
+  // Null until there is a birth date in settings or a day of birth leave logged.
+  birthLeave?: BirthLeave | null;
   milestones: { reached: Milestone[]; upcoming: Milestone[] } | null;
   punctuality?: Punctuality;
   // From the user's profile, for the birthday greeting.
