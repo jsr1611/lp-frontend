@@ -28,9 +28,24 @@ export interface LeaveSettings {
   perMonth?: number;      // flat mode only
   // The balance HR reported on a date, to calibrate a ledger started mid-job.
   balanceAsOf?: { days?: number | null; date?: string };
-  // 배우자 출산휴가 (출생휴가): the child's birth date, and the days the allowance holds.
+  // 배우자 출산휴가 (출생휴가): one entry per birth (twins are one), each with its own
+  // allowance and 120-day deadline.
+  births?: BirthRecord[];
+  // Settings saved when only one birth could be recorded. Read into births on open.
   birth?: { date?: string; days?: number | null };
 }
+
+export interface BirthRecord {
+  date: string;           // ISO date of the birth
+  days?: number | null;   // allowance; blank = 20
+  name?: string;          // optional label, to tell the allowances apart
+  // 'kr': Korea's 출생휴가 (20 days, 120 days to use, 4 periods). 'custom': the
+  // allowance, deadline and period limit below, for anywhere else.
+  rule?: BirthRule;
+  windowDays?: number | null;  // custom: days after the birth to use it in; blank = no deadline
+  maxPeriods?: number | null;  // custom: separate periods allowed; blank = no limit
+}
+export type BirthRule = 'kr' | 'custom';
 
 export interface OvertimeSettings {
   _id?: string;
@@ -316,6 +331,8 @@ export interface LeaveLedger {
 // 배우자 출산휴가 (출생휴가): 20 paid days of its own, usable until 120 days after the
 // birth, in up to four periods. Kept apart from the annual ledger.
 export interface BirthLeave {
+  name: string | null;
+  rule: BirthRule;
   total: number;
   used: number;
   planned: number;
@@ -326,7 +343,7 @@ export interface BirthLeave {
   deadline: string | null;
   daysLeft: number | null;
   periods: number;
-  maxPeriods: number;
+  maxPeriods: number | null;  // null = no limit
   // Days logged before the birth or past the deadline.
   outOfWindow: number;
 }
@@ -371,8 +388,8 @@ export interface OvertimeOverview {
   today?: string;
   tenure: Tenure | null;
   leave: LeaveLedger | null;
-  // Null until there is a birth date in settings or a day of birth leave logged.
-  birthLeave?: BirthLeave | null;
+  // One per birth on record, newest first. Null when there is none and no birth leave logged.
+  birthLeave?: BirthLeave[] | null;
   milestones: { reached: Milestone[]; upcoming: Milestone[] } | null;
   punctuality?: Punctuality;
   // From the user's profile, for the birthday greeting.

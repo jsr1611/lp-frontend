@@ -481,21 +481,64 @@
                     {{ 'overtime.leave.balanceHelp' | translate }}
                   </div>
                 }
-                @if (leave.birth; as birth) {
-                  <div class="col-6 col-md-3">
-                    <label class="form-label" for="birthDate">{{ 'overtime.leave.birth.date' | translate }}</label>
-                    <input id="birthDate" name="birthDate" type="date" class="form-control"
-                           [(ngModel)]="birth.date" />
-                  </div>
-                  <div class="col-6 col-md-3">
-                    <label class="form-label" for="birthDays">{{ 'overtime.leave.birth.days' | translate }}</label>
-                    <input id="birthDays" name="birthDays" type="number" min="0" max="60" step="1" class="form-control"
-                           [(ngModel)]="birth.days" />
-                  </div>
-                  <div class="col-12 col-md-6 form-text align-self-end">
-                    {{ 'overtime.leave.birth.settingsHelp' | translate }}
+              </div>
+
+              <!-- 출생휴가: its own block, one row per birth. -->
+              <div class="border-top mt-3 pt-3">
+                <div class="fw-semibold small mb-1">
+                  <i class="bi bi-balloon-heart me-1"></i>{{ 'overtime.leave.birth.title' | translate }}
+                </div>
+                <p class="form-text mt-0 mb-2">{{ 'overtime.leave.birth.settingsHelp' | translate }}</p>
+                @for (birth of leave.births; track $index; let i = $index) {
+                  <div class="row g-2 align-items-end mb-2 pb-2 border-bottom">
+                    <div class="col-5 col-md-3">
+                      <label class="form-label small mb-1" [for]="'birthDate' + i">{{ 'overtime.leave.birth.date' | translate }}</label>
+                      <input [id]="'birthDate' + i" [name]="'birthDate' + i" type="date" class="form-control" required
+                             [(ngModel)]="birth.date" />
+                    </div>
+                    <div class="col-7 col-md-3">
+                      <label class="form-label small mb-1" [for]="'birthName' + i">{{ 'overtime.leave.birth.name' | translate }}</label>
+                      <input [id]="'birthName' + i" [name]="'birthName' + i" type="text" maxlength="40" class="form-control"
+                             [placeholder]="'overtime.leave.birth.namePlaceholder' | translate" [(ngModel)]="birth.name" />
+                    </div>
+                    <div class="col-9 col-md-5">
+                      <label class="form-label small mb-1" [for]="'birthRule' + i">{{ 'overtime.leave.birth.rule' | translate }}</label>
+                      <select [id]="'birthRule' + i" [name]="'birthRule' + i" class="form-select"
+                              [(ngModel)]="birth.rule" (ngModelChange)="onBirthRuleChange(birth)">
+                        <option value="kr">{{ 'overtime.leave.birth.ruleKr' | translate }}</option>
+                        <option value="custom">{{ 'overtime.leave.birth.ruleCustom' | translate }}</option>
+                      </select>
+                    </div>
+                    <div class="col-3 col-md-1 text-end">
+                      <button type="button" class="btn btn-outline-danger" (click)="removeBirth(i)"
+                              [attr.aria-label]="'overtime.leave.birth.remove' | translate" [title]="'overtime.leave.birth.remove' | translate">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                    <div class="col-4 col-md-3">
+                      <label class="form-label small mb-1" [for]="'birthDays' + i">{{ 'overtime.leave.birth.days' | translate }}</label>
+                      <input [id]="'birthDays' + i" [name]="'birthDays' + i" type="number" min="0" max="60" step="1" class="form-control"
+                             [(ngModel)]="birth.days" />
+                    </div>
+                    @if (birth.rule === 'custom') {
+                      <div class="col-4 col-md-3">
+                        <label class="form-label small mb-1" [for]="'birthWindow' + i">{{ 'overtime.leave.birth.window' | translate }}</label>
+                        <input [id]="'birthWindow' + i" [name]="'birthWindow' + i" type="number" min="1" max="3650" step="1" class="form-control"
+                               [placeholder]="'overtime.leave.birth.noDeadline' | translate" [(ngModel)]="birth.windowDays" />
+                      </div>
+                      <div class="col-4 col-md-3">
+                        <label class="form-label small mb-1" [for]="'birthPeriods' + i">{{ 'overtime.leave.birth.maxPeriods' | translate }}</label>
+                        <input [id]="'birthPeriods' + i" [name]="'birthPeriods' + i" type="number" min="1" max="50" step="1" class="form-control"
+                               [placeholder]="'overtime.leave.birth.noLimit' | translate" [(ngModel)]="birth.maxPeriods" />
+                      </div>
+                    } @else {
+                      <div class="col-8 col-md-9 form-text align-self-center">{{ 'overtime.leave.birth.ruleKrHelp' | translate }}</div>
+                    }
                   </div>
                 }
+                <button type="button" class="btn btn-sm btn-outline-primary" (click)="addBirth()">
+                  <i class="bi bi-plus-lg me-1"></i>{{ 'overtime.leave.birth.add' | translate }}
+                </button>
               </div>
             }
           </div>
@@ -659,7 +702,7 @@
                             [formatMinutes]="minutesFormatter" (changed)="loadSummary()" />
         </div>
         <div class="col-12 col-lg-5">
-          <app-leave-card [leave]="overview?.leave ?? null" [birth]="overview?.birthLeave ?? null" [usedThisMonth]="summary.leaveUsed || 0"
+          <app-leave-card [leave]="overview?.leave ?? null" [births]="overview?.birthLeave ?? null" [usedThisMonth]="summary.leaveUsed || 0"
                           (logDayOff)="openDayOffModal()" (openSettings)="openSettings()" />
         </div>
       </div>
@@ -910,7 +953,7 @@
                 <!-- Its own allowance: the annual balance is not what this day comes out of. -->
                 <div class="col-12 form-text">
                   {{ 'overtime.leave.birth.formHelp' | translate }}
-                  @if (overview?.birthLeave; as b) {
+                    @if (birthAllowanceFor(leaveForm.date); as b) {
                     {{ 'overtime.leave.birth.balanceNow' | translate: { n: b.remaining, total: b.total } }}
                   }
                 </div>
