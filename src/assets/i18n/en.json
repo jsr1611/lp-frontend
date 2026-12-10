@@ -1099,6 +1099,22 @@
       "pickAgency": "Pick an agency.",
       "pickShift": "Tick at least one shift.",
       "generic": "Something went wrong."
+    },
+    "premiums": {
+      "enabled": "Pays overtime and night premiums",
+      "help": "As Korean labour law sets them: hours past 8 in a shift at 1.5×, and +0.5× for hours between 22:00 and 06:00. Change the figures if this agency pays differently.",
+      "after": "Overtime after (h)",
+      "multiplier": "Overtime ×",
+      "nightExtra": "Night +×",
+      "nightStart": "Night from",
+      "nightEnd": "Night until",
+      "reprice": "Saving re-prices this agency’s logged shifts, and re-checks its payments."
+    },
+    "insuranceOnBasePay": "4대보험 on base pay only (not on overtime or night pay)",
+    "breakdown": {
+      "base": "Base",
+      "overtime": "OT",
+      "night": "Night"
     }
   },
   "blog": {

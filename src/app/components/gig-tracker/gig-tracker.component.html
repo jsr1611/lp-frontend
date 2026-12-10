@@ -101,6 +101,43 @@
                     </div>
                   }
                 </div>
+                @if (a.premiums; as p) {
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" [id]="'prem' + i" [(ngModel)]="p.enabled" />
+                      <label class="form-check-label small" [for]="'prem' + i">{{ 'gig.premiums.enabled' | translate }}</label>
+                    </div>
+                    <div class="form-text mt-0">{{ 'gig.premiums.help' | translate }}</div>
+                    @if (p.enabled) {
+                      <div class="row g-2 mt-1">
+                        <div class="col-6 col-md-2">
+                          <label class="form-label small mb-1">{{ 'gig.premiums.after' | translate }}</label>
+                          <input type="number" min="0" max="24" step="0.5" class="form-control" placeholder="8"
+                                 [ngModel]="overtimeHours(a)" (ngModelChange)="setOvertimeHours(a, $event)" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                          <label class="form-label small mb-1">{{ 'gig.premiums.multiplier' | translate }}</label>
+                          <input type="number" min="1" max="5" step="0.1" class="form-control" placeholder="1.5"
+                                 [(ngModel)]="p.overtimeMultiplier" />
+                        </div>
+                        <div class="col-4 col-md-2">
+                          <label class="form-label small mb-1">{{ 'gig.premiums.nightExtra' | translate }}</label>
+                          <input type="number" min="0" max="5" step="0.1" class="form-control" placeholder="0.5"
+                                 [(ngModel)]="p.nightExtra" />
+                        </div>
+                        <div class="col-4 col-md-3">
+                          <label class="form-label small mb-1">{{ 'gig.premiums.nightStart' | translate }}</label>
+                          <input type="time" class="form-control" [ngModel]="p.nightStart || '22:00'" (ngModelChange)="p.nightStart = $event" />
+                        </div>
+                        <div class="col-4 col-md-3">
+                          <label class="form-label small mb-1">{{ 'gig.premiums.nightEnd' | translate }}</label>
+                          <input type="time" class="form-control" [ngModel]="p.nightEnd || '06:00'" (ngModelChange)="p.nightEnd = $event" />
+                        </div>
+                      </div>
+                      <div class="form-text">{{ 'gig.premiums.reprice' | translate }}</div>
+                    }
+                  </div>
+                }
               } @else {
                 <div class="col-12 col-md-6">
                   <label class="form-label small">{{ 'gig.flatAmount' | translate }} ({{ jobForm.currency.code }})</label>
@@ -121,6 +158,12 @@
                 </select>
                 @if (a.payType === 'flat' && a.amountIsNet) {
                   <div class="form-text">{{ 'gig.netIgnoresDeductions' | translate }}</div>
+                }
+                @if (a.deductions.mode === 'insurance4' && a.payType === 'hourly') {
+                  <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" [id]="'insBase' + i" [(ngModel)]="a.deductions.insuranceOnBasePay" />
+                    <label class="form-check-label small" [for]="'insBase' + i">{{ 'gig.insuranceOnBasePay' | translate }}</label>
+                  </div>
                 }
               </div>
 
@@ -284,6 +327,14 @@
                         {{ s.hourlyRate | currency: currencyCode : 'symbol' : '1.0-0' }}/h
                       }
                     </div>
+                    @if (s.overtimePay || s.nightPay) {
+                      <!-- The pay as a payslip splits it. -->
+                      <div class="small text-muted">
+                        {{ 'gig.breakdown.base' | translate }} {{ s.basePay | number: '1.0-0' }}
+                        @if (s.overtimePay) { · {{ 'gig.breakdown.overtime' | translate }} {{ s.overtimePay | number: '1.0-0' }} }
+                        @if (s.nightPay) { · {{ 'gig.breakdown.night' | translate }} {{ s.nightPay | number: '1.0-0' }} }
+                      </div>
+                    }
                   </td>
                   <td>
                     @if (s.paymentId) {

@@ -24,10 +24,26 @@ export interface Agency {
   flatAmount?: number | null;
   // The flat amount is already after tax: no deductions come off it.
   amountIsNet?: boolean;
-  deductions: { mode: DeductionMode; rates?: Partial<Record<DeductionRateKey, number | null>> };
+  deductions: {
+    mode: DeductionMode;
+    rates?: Partial<Record<DeductionRateKey, number | null>>;
+    // 4대보험 charged on base pay only, not on overtime and night pay.
+    insuranceOnBasePay?: boolean;
+  };
+  // Hourly only: overtime and night premiums. Blank figures use the Korean defaults.
+  premiums?: GigPremiums;
   paySchedule: PaySchedule;
   archived?: boolean;
   note?: string;
+}
+
+export interface GigPremiums {
+  enabled: boolean;
+  overtimeAfterMinutes?: number | null;  // default 480 (8h)
+  overtimeMultiplier?: number | null;    // default 1.5
+  nightExtra?: number | null;            // default 0.5, on top
+  nightStart?: string | null;            // default "22:00"
+  nightEnd?: string | null;              // default "06:00"
 }
 
 export interface GigJob {
@@ -60,6 +76,12 @@ export interface GigShift {
   // Derived by the backend:
   minutes?: number;
   gross?: number;          // for an after-tax flat shift, the take-home amount
+  // gross line by line; overtime and night are 0 without premiums.
+  basePay?: number;
+  overtimeMinutes?: number;
+  overtimePay?: number;
+  nightMinutes?: number;
+  nightPay?: number;
   payDue?: string;         // expected pay day under the agency's schedule
 }
 

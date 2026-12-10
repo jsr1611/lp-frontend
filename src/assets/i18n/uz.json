@@ -1099,6 +1099,22 @@
       "pickAgency": "Agentlikni tanlang.",
       "pickShift": "Kamida bitta smenani belgilang.",
       "generic": "Xatolik yuz berdi."
+    },
+    "premiums": {
+      "enabled": "Qo'shimcha va tungi ish uchun ustama to'laydi",
+      "help": "Koreya mehnat qonuni bo'yicha: smenada 8 soatdan oshgan soatlar 1,5×, 22:00–06:00 oralig'idagi soatlar uchun yana +0,5×. Agentlik boshqacha to'lasa, qiymatlarni o'zgartiring.",
+      "after": "Qo'shimcha ish (soatdan keyin)",
+      "multiplier": "Qo'shimcha ×",
+      "nightExtra": "Tungi +×",
+      "nightStart": "Tun boshi",
+      "nightEnd": "Tun oxiri",
+      "reprice": "Saqlanganda bu agentlikning smenalari qayta hisoblanadi va to'lovlari qayta tekshiriladi."
+    },
+    "insuranceOnBasePay": "4대보험 faqat asosiy maoshdan (qo'shimcha va tungi ish haqidan emas)",
+    "breakdown": {
+      "base": "Asosiy",
+      "overtime": "Qo'sh.",
+      "night": "Tungi"
     }
   },
   "blog": {
