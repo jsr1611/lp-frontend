@@ -17,6 +17,8 @@ import {
   Holiday,
   HolidayLookup,
   LEAVE_AMOUNTS,
+  BirthLeave,
+  BirthRecord,
   LeaveDay,
   LeaveType,
   OvertimeEntry,
@@ -530,10 +532,9 @@ export class OvertimeTrackerComponent implements OnInit {
         days: leave?.balanceAsOf?.days ?? null,
         date: this.isoDay(leave?.balanceAsOf?.date) || "",
       },
-      birth: {
-        date: this.isoDay(leave?.birth?.date) || "",
-        days: leave?.birth?.days ?? 20,
-      },
+      // Settings from before several births could be recorded hold one under `birth`.
+      births: (leave?.births?.length ? leave.births : leave?.birth?.date ? [leave.birth as BirthRecord] : [])
+        .map((b) => ({ date: this.isoDay(b.date), days: b.days ?? 20, name: b.name || "" })),
     };
     // Settings saved before rest-day support have none of these paths. Fill them in
     // rather than trust the server's defaults, so the form never binds to undefined.
@@ -692,6 +693,22 @@ export class OvertimeTrackerComponent implements OnInit {
   // Part of a day (반차, 반반차): the hours worked that day are logged alongside it.
   get leaveIsPartial(): boolean {
     return LEAVE_AMOUNTS[this.leaveForm.type || "annual"] < 1;
+  }
+
+  addBirth(): void {
+    this.settingsForm.leave!.births = [...(this.settingsForm.leave!.births || []), { date: "", days: 20, name: "" }];
+  }
+
+  removeBirth(index: number): void {
+    this.settingsForm.leave!.births = (this.settingsForm.leave!.births || []).filter((_, i) => i !== index);
+  }
+
+  // The birth a day of 출생휴가 on `date` comes out of: the latest one on or before it,
+  // else the earliest. Mirrors computeBirthLeave in the backend.
+  birthAllowanceFor(date: string): BirthLeave | null {
+    const list = this.overview?.birthLeave;
+    if (!list?.length) return null;
+    return list.find((b) => !b.birthDate || b.birthDate <= date) || list[list.length - 1];
   }
 
   // A new full day off can be logged as a run of days (a week of 출생휴가, say). Not when
@@ -1352,7 +1369,7 @@ export class OvertimeTrackerComponent implements OnInit {
       minimumOnRestDays: false,
       lateGraceMinutes: 0,
       company: {},
-      leave: { mode: "statutory", perMonth: 1, balanceAsOf: { days: null, date: "" }, birth: { date: "", days: 20 } },
+      leave: { mode: "statutory", perMonth: 1, balanceAsOf: { days: null, date: "" }, births: [] },
     };
   }
 

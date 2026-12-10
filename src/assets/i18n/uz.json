@@ -540,14 +540,16 @@
         "title": "Tug'ilish ta'tili (출생휴가)",
         "periods": "Davrlar",
         "periodsHelp": "Ko'pi bilan 4 ta alohida davrga bo'lib olish mumkin (3 marta bo'lish).",
-        "addDate": "Muddatni ko'rish uchun tug'ilgan sanani kiriting",
         "deadline": "Hali rejalashtirilmagan {{days}} kun — {{date}} gacha foydalaning ({{n}} kun qoldi).",
         "outOfWindow": "{{n}} kun tug'ilishdan keyingi 120 kunlik muddatdan tashqarida.",
-        "date": "Farzand tug'ilgan sana",
-        "days": "Tug'ilish ta'tili kunlari",
-        "settingsHelp": "Haq to'lanadigan 배우자 출산휴가 (남녀고용평등법 §18의2): 20 ish kuni, tug'ilishdan keyin 120 kun ichida foydalanish kerak. Alohida hisoblanadi, yillik ta'tildan ayirilmaydi.",
+        "date": "Tug'ilgan sana",
+        "settingsHelp": "Haq to'lanadigan 배우자 출산휴가 (남녀고용평등법 §18의2): har bir tug'ilish uchun 20 ish kuni (egizaklar bitta hisoblanadi), 120 kun ichida foydalanish kerak. Alohida hisoblanadi, yillik ta'tildan ayirilmaydi.",
         "formHelp": "Yillik ta'tildan emas, tug'ilish ta'tilidan ayiriladi.",
-        "balanceNow": "Qoldi: {{total}} dan {{n}}."
+        "balanceNow": "Qoldi: {{total}} dan {{n}}.",
+        "name": "Ism (ixtiyoriy)",
+        "namePlaceholder": "masalan, ikkinchi farzand",
+        "add": "Tug'ilish qo'shish",
+        "remove": "Bu tug'ilishni o'chirish"
       },
       "deleteConfirm": "{{date}} dagi dam olish kunini o'chirasizmi?"
     },
