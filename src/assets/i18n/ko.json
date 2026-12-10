@@ -313,6 +313,7 @@
       "entryFieldsRequired": "날짜, 출근 시간, 퇴근 시간을 모두 입력하세요.",
       "hourlyRateRequired": "기본 시급을 입력하세요.",
       "workDaysRequired": "근무일을 하나 이상 선택하세요.",
+      "endBeforeStart": "종료일은 시작일보다 빠를 수 없습니다.",
       "balanceNeedsBoth": "인사팀 기준 잔여 연차와 기준일을 모두 입력하거나 둘 다 비워 두세요.",
       "dateRequired": "날짜를 선택하세요."
     },
@@ -521,13 +522,30 @@
         "quarter": "반반차",
         "summer": "여름휴가",
         "winter": "겨울휴가",
-        "other": "기타"
+        "other": "기타",
+        "birth": "출생휴가 (배우자 출산휴가)"
       },
       "halfDayHelp": "하루의 일부만 사용: 그날 근무한 시간 기록은 그대로 유지됩니다.",
       "replaceWarning": "종일 휴가: 저장하면 이 날의 근무 기록이 휴가로 대체됩니다.",
       "balanceNow": "현재 사용 가능: {{n}}일",
       "edit": "연차 수정",
       "delete": "연차 삭제",
+      "through": "종료일 (선택)",
+      "throughHelp": "종료일을 입력하면 그 사이의 모든 근무일이 기록됩니다. 주말과 공휴일은 제외됩니다.",
+      "runSkipped": "{{n}}일 기록됨. 이미 기록이 있어 건너뛴 날짜: {{dates}}",
+      "birth": {
+        "title": "출생휴가",
+        "periods": "사용 횟수",
+        "periodsHelp": "최대 4회로 나누어 사용할 수 있습니다 (분할 3회).",
+        "addDate": "출생일을 입력하면 사용 기한을 알려 드립니다",
+        "deadline": "아직 계획하지 않은 {{days}}일 — {{date}}까지 사용해야 합니다 ({{n}}일 남음).",
+        "outOfWindow": "{{n}}일이 출생 후 120일 기간을 벗어났습니다.",
+        "date": "자녀 출생일",
+        "days": "출생휴가 일수",
+        "settingsHelp": "유급 배우자 출산휴가 (남녀고용평등법 §18의2): 근무일 기준 20일, 출생 후 120일 이내 사용. 연차와 별도로 계산됩니다.",
+        "formHelp": "연차가 아닌 출생휴가에서 차감됩니다.",
+        "balanceNow": "잔여: {{total}}일 중 {{n}}일."
+      },
       "deleteConfirm": "{{date}} 연차를 삭제할까요?"
     },
     "payslip": {

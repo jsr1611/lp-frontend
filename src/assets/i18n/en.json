@@ -316,6 +316,7 @@
       "entryFieldsRequired": "Date, start time and end time are all required.",
       "hourlyRateRequired": "Enter your base hourly rate.",
       "workDaysRequired": "Pick at least one working day.",
+      "endBeforeStart": "The end date cannot be before the start date.",
       "balanceNeedsBoth": "Enter both the HR balance and the date it was true on, or leave both empty.",
       "dateRequired": "Pick a date."
     },
@@ -524,13 +525,30 @@
         "quarter": "Quarter day (반반차)",
         "summer": "Summer vacation (여름휴가)",
         "winter": "Winter vacation (겨울휴가)",
-        "other": "Other (기타)"
+        "other": "Other (기타)",
+        "birth": "Birth leave (출생휴가)"
       },
       "halfDayHelp": "Part of a day: the hours you worked that day stay logged alongside it.",
       "replaceWarning": "A full day off: saving replaces the hours logged on this day.",
       "balanceNow": "Available now: {{n}}",
       "edit": "Edit day off",
       "delete": "Delete day off",
+      "through": "Through (optional)",
+      "throughHelp": "Set an end date to log every working day in between; weekends and holidays are passed over.",
+      "runSkipped": "{{n}} day(s) logged. Skipped, as something is already logged there: {{dates}}",
+      "birth": {
+        "title": "Birth leave (출생휴가)",
+        "periods": "Periods",
+        "periodsHelp": "Can be taken in up to 4 separate periods (3 splits).",
+        "addDate": "Add the birth date to see the deadline",
+        "deadline": "{{days}} day(s) still to book — use by {{date}} ({{n}} d left).",
+        "outOfWindow": "{{n}} day(s) fall outside the 120 days after the birth.",
+        "date": "Child's birth date",
+        "days": "Birth leave days",
+        "settingsHelp": "Paid 배우자 출산휴가 (남녀고용평등법 §18의2): 20 working days, to be used within 120 days of the birth. Counted on its own, never against annual leave.",
+        "formHelp": "Comes out of the birth leave allowance, not your annual leave.",
+        "balanceNow": "Left: {{n}} of {{total}}."
+      },
       "deleteConfirm": "Delete the day off on {{date}}?"
     },
     "payslip": {

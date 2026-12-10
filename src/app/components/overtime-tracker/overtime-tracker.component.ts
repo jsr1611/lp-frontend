@@ -530,6 +530,10 @@ export class OvertimeTrackerComponent implements OnInit {
         days: leave?.balanceAsOf?.days ?? null,
         date: this.isoDay(leave?.balanceAsOf?.date) || "",
       },
+      birth: {
+        date: this.isoDay(leave?.birth?.date) || "",
+        days: leave?.birth?.days ?? 20,
+      },
     };
     // Settings saved before rest-day support have none of these paths. Fill them in
     // rather than trust the server's defaults, so the form never binds to undefined.
@@ -688,6 +692,12 @@ export class OvertimeTrackerComponent implements OnInit {
   // Part of a day (반차, 반반차): the hours worked that day are logged alongside it.
   get leaveIsPartial(): boolean {
     return LEAVE_AMOUNTS[this.leaveForm.type || "annual"] < 1;
+  }
+
+  // A new full day off can be logged as a run of days (a week of 출생휴가, say). Not when
+  // it is being taken on a worked day, which is one date by definition.
+  get leaveCanSpan(): boolean {
+    return !this.leaveForm._id && !this.editingOriginal && !this.leaveIsPartial;
   }
 
   // A full day off saved over the worked day being edited takes its place.
@@ -951,11 +961,25 @@ export class OvertimeTrackerComponent implements OnInit {
     this.isSaving = true;
     this.errorMessage = null;
     this.leaveForm.amount = LEAVE_AMOUNTS[this.leaveForm.type || "annual"];
-    this.secureService.saveLeaveDay(this.leaveForm, this.leaveReplacesWork).subscribe({
-      next: () => {
+    const isRun = this.leaveCanSpan && !!this.leaveForm.endDate && this.leaveForm.endDate > this.leaveForm.date;
+    if (this.leaveForm.endDate && this.leaveForm.endDate < this.leaveForm.date) {
+      this.isSaving = false;
+      this.errorMessage = this.translate.instant("overtime.errors.endBeforeStart");
+      return;
+    }
+    const payload: LeaveDay = { ...this.leaveForm, endDate: isRun ? this.leaveForm.endDate : undefined };
+    this.secureService.saveLeaveDay(payload, this.leaveReplacesWork).subscribe({
+      next: (res: any) => {
         this.isSaving = false;
         this.showEntryModal = false;
         this.reloadAll();
+        // A run passes over dates it could not take; say which, so none is assumed logged.
+        if (isRun && res?.skipped?.length) {
+          alert(this.translate.instant("overtime.leave.runSkipped", {
+            n: res.data?.length || 0,
+            dates: res.skipped.map((s: { date: string }) => s.date).join(", "),
+          }));
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.isSaving = false;
@@ -1328,7 +1352,7 @@ export class OvertimeTrackerComponent implements OnInit {
       minimumOnRestDays: false,
       lateGraceMinutes: 0,
       company: {},
-      leave: { mode: "statutory", perMonth: 1, balanceAsOf: { days: null, date: "" } },
+      leave: { mode: "statutory", perMonth: 1, balanceAsOf: { days: null, date: "" }, birth: { date: "", days: 20 } },
     };
   }
 

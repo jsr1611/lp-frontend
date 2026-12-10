@@ -52,5 +52,46 @@
         {{ (leave.mode === 'flat' ? 'overtime.leave.modeFlat' : 'overtime.leave.modeStatutory') | translate }}
       </div>
     }
+
+    @if (birth; as b) {
+      <hr class="my-2" />
+      <div class="d-flex justify-content-between align-items-baseline">
+        <span class="small text-muted"><i class="bi bi-balloon-heart me-1"></i>{{ 'overtime.leave.birth.title' | translate }}</span>
+        <span class="fw-semibold" [class.text-danger]="b.remaining < 0">
+          {{ b.remaining }} <span class="small text-muted fw-normal">/ {{ b.total }}</span>
+        </span>
+      </div>
+      <div class="leave-grid small mt-1">
+        <span class="text-muted">{{ 'overtime.leave.used' | translate }}</span>
+        <span>{{ b.used }}</span>
+        @if (b.planned) {
+          <span class="text-muted">{{ 'overtime.leave.planned' | translate }}</span>
+          <span>{{ b.planned }}</span>
+        }
+        @if (b.periods) {
+          <span class="text-muted" [title]="'overtime.leave.birth.periodsHelp' | translate">
+            {{ 'overtime.leave.birth.periods' | translate }}
+          </span>
+          <span [class.text-danger]="b.periods > b.maxPeriods">{{ b.periods }} / {{ b.maxPeriods }}</span>
+        }
+        @if (b.lapsed) {
+          <span class="text-muted">{{ 'overtime.leave.lapsed' | translate }}</span>
+          <span class="text-danger">{{ b.lapsed }}</span>
+        }
+      </div>
+      @if (!b.deadline) {
+        <button class="btn btn-sm btn-link px-0" (click)="openSettings.emit()">
+          {{ 'overtime.leave.birth.addDate' | translate }}
+        </button>
+      } @else if (b.remaining - b.planned > 0 && b.daysLeft !== null && b.daysLeft >= 0) {
+        <div class="alert py-1 px-2 small mt-2 mb-0" [class.alert-warning]="b.daysLeft <= 30" [class.alert-light]="b.daysLeft > 30">
+          <i class="bi bi-hourglass-split me-1"></i>
+          {{ 'overtime.leave.birth.deadline' | translate: { days: b.remaining - b.planned, date: b.deadline, n: b.daysLeft } }}
+        </div>
+      }
+      @if (b.outOfWindow) {
+        <div class="form-text text-danger">{{ 'overtime.leave.birth.outOfWindow' | translate: { n: b.outOfWindow } }}</div>
+      }
+    }
   </div>
 </div>

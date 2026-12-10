@@ -481,6 +481,21 @@
                     {{ 'overtime.leave.balanceHelp' | translate }}
                   </div>
                 }
+                @if (leave.birth; as birth) {
+                  <div class="col-6 col-md-3">
+                    <label class="form-label" for="birthDate">{{ 'overtime.leave.birth.date' | translate }}</label>
+                    <input id="birthDate" name="birthDate" type="date" class="form-control"
+                           [(ngModel)]="birth.date" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label class="form-label" for="birthDays">{{ 'overtime.leave.birth.days' | translate }}</label>
+                    <input id="birthDays" name="birthDays" type="number" min="0" max="60" step="1" class="form-control"
+                           [(ngModel)]="birth.days" />
+                  </div>
+                  <div class="col-12 col-md-6 form-text align-self-end">
+                    {{ 'overtime.leave.birth.settingsHelp' | translate }}
+                  </div>
+                }
               </div>
             }
           </div>
@@ -644,7 +659,7 @@
                             [formatMinutes]="minutesFormatter" (changed)="loadSummary()" />
         </div>
         <div class="col-12 col-lg-5">
-          <app-leave-card [leave]="overview?.leave ?? null" [usedThisMonth]="summary.leaveUsed || 0"
+          <app-leave-card [leave]="overview?.leave ?? null" [birth]="overview?.birthLeave ?? null" [usedThisMonth]="summary.leaveUsed || 0"
                           (logDayOff)="openDayOffModal()" (openSettings)="openSettings()" />
         </div>
       </div>
@@ -858,11 +873,19 @@
 
           @if (isDayOff) {
             <div class="row g-3">
-              <div class="col-12">
+              <div [class]="leaveCanSpan ? 'col-6' : 'col-12'">
                 <label class="form-label" for="leaveDate">{{ 'common.date' | translate }}</label>
                 <input id="leaveDate" name="leaveDate" type="date" class="form-control" required
                        [(ngModel)]="leaveForm.date" />
               </div>
+              @if (leaveCanSpan) {
+                <div class="col-6">
+                  <label class="form-label" for="leaveEndDate">{{ 'overtime.leave.through' | translate }}</label>
+                  <input id="leaveEndDate" name="leaveEndDate" type="date" class="form-control"
+                         [min]="leaveForm.date" [(ngModel)]="leaveForm.endDate" />
+                </div>
+                <div class="col-12 form-text mt-1">{{ 'overtime.leave.throughHelp' | translate }}</div>
+              }
               <div class="col-12">
                 <label class="form-label" for="leaveType">{{ 'overtime.leave.type' | translate }}</label>
                 <select id="leaveType" name="leaveType" class="form-select" [(ngModel)]="leaveForm.type">
@@ -883,7 +906,15 @@
                 <input id="leaveNote" name="leaveNote" type="text" class="form-control"
                        [(ngModel)]="leaveForm.note" />
               </div>
-              @if (overview?.leave; as ledger) {
+              @if (leaveForm.type === 'birth') {
+                <!-- Its own allowance: the annual balance is not what this day comes out of. -->
+                <div class="col-12 form-text">
+                  {{ 'overtime.leave.birth.formHelp' | translate }}
+                  @if (overview?.birthLeave; as b) {
+                    {{ 'overtime.leave.birth.balanceNow' | translate: { n: b.remaining, total: b.total } }}
+                  }
+                </div>
+              } @else if (overview?.leave; as ledger) {
                 <div class="col-12 form-text">
                   {{ 'overtime.leave.balanceNow' | translate: { n: ledger.available } }}
                 </div>
