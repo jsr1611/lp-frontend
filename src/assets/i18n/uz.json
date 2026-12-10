@@ -557,7 +557,9 @@
         "window": "Foydalanish muddati (kun)",
         "noDeadline": "Muddatsiz",
         "maxPeriods": "Eng ko‘p qismlar",
-        "noLimit": "Cheklovsiz"
+        "noLimit": "Cheklovsiz",
+        "addDate": "Muddatni ko'rish uchun tug'ilgan sanani kiriting",
+        "days": "Kunlar"
       },
       "deleteConfirm": "{{date}} dagi dam olish kunini o'chirasizmi?"
     },
