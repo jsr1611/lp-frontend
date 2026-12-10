@@ -557,7 +557,9 @@
         "window": "Use within (days)",
         "noDeadline": "No deadline",
         "maxPeriods": "Max periods",
-        "noLimit": "No limit"
+        "noLimit": "No limit",
+        "addDate": "Add the birth date to see the deadline",
+        "days": "Days"
       },
       "deleteConfirm": "Delete the day off on {{date}}?"
     },
