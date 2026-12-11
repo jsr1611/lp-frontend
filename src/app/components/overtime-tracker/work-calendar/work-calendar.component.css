@@ -67,13 +67,16 @@
   line-height: 1;
 }
 
-/* Day states: the background says how the day went. */
-.st-ontime { background: #d1e7dd; }
-.st-late { background: #f8d7da; }
-.st-excused { background: #fff3cd; }
-.st-restWork { background: #cfe2ff; }
-.st-leave { background: #e2e3e5; }
-.cal-cell.st-late .cal-num { color: #842029; font-weight: 600; }
+/* Day states: the background says how the day went. Hues from the Okabe-Ito
+   colour-blind-safe palette, and each a clearly different lightness, so the states
+   stay apart for red-green colour blindness too. On time vs late — the pair that
+   matters most — is blue vs orange. */
+.st-ontime { background: #9fcbea; }   /* blue */
+.st-late { background: #ee9a3a; }     /* orange, the strongest */
+.st-excused { background: #f5e27a; }  /* yellow, the lightest colour */
+.st-restWork { background: #c4a5d9; } /* purple */
+.st-leave { background: #bdbdbd; }    /* neutral grey */
+.cal-cell.st-late .cal-num { color: #000; font-weight: 700; }
 
 .cal-legend {
   display: flex;
