@@ -74,7 +74,7 @@ export class WorkCalendarComponent implements OnChanges {
     const [y, m] = this.month.split("-").map(Number);
     this.monthDate = new Date(Date.UTC(y, m - 1, 1));
     const byDate = new Map(this.entries.map((e) => [String(e.date).slice(0, 10), e]));
-    const leaveDates = new Set(this.leaveDays.map((l) => String(l.date).slice(0, 10)));
+    const leaveByDate = new Map(this.leaveDays.map((l) => [String(l.date).slice(0, 10), l]));
     const reachedOn = new Set((this.punctuality?.milestones?.reached || []).map((r) => r.on));
 
     // Grid starts on the Monday on or before the 1st, and runs whole weeks.
@@ -91,9 +91,9 @@ export class WorkCalendarComponent implements OnChanges {
       let state: DayState = "none";
       let lateMinutes = 0;
       if (entry) {
-        lateMinutes = lateMinutesOf(entry, this.graceMinutes, this.shiftStart);
+        lateMinutes = lateMinutesOf(entry, this.graceMinutes, this.shiftStart, leaveByDate.get(iso)?.type);
         state = entry.isRestDay ? "restWork" : !lateMinutes ? "ontime" : entry.lateExcused ? "excused" : "late";
-      } else if (leaveDates.has(iso)) {
+      } else if (leaveByDate.has(iso)) {
         state = "leave";
       }
       const special = this.specialDays.find((s) => s.date === iso) || null;

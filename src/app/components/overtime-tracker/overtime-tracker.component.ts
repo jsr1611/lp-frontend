@@ -386,7 +386,14 @@ export class OvertimeTrackerComponent implements OnInit {
   }
 
   lateOf(entry: OvertimeEntry): number {
-    return lateMinutesOf(entry, this.settings?.lateGraceMinutes || 0, this.settings?.shiftStart);
+    return lateMinutesOf(entry, this.settings?.lateGraceMinutes || 0, this.settings?.shiftStart,
+      this.leaveTypeOn(this.isoDay(entry.date)));
+  }
+
+  // The leave logged on a date, if any: a morning half day moves that day's start.
+  private leaveTypeOn(iso: string): LeaveType | undefined {
+    const leave = this.leaveDays.find((l) => this.isoDay(l.date) === iso);
+    return leave && this.leaveFormOf(leave).type;
   }
 
   onLateExcusedChange(): void {
@@ -1050,8 +1057,10 @@ export class OvertimeTrackerComponent implements OnInit {
     // Judged against the start the day will be saved under, like the overtime.
     this.entryLateMinutes = s && this.entryForm.startTime
       ? lateMinutesOf(
-          { ...this.entryForm, shiftStart: this.isEditingEntry && !this.resnapshot ? this.entryForm.shiftStart : s.shiftStart },
-          s.lateGraceMinutes || 0, s.shiftStart)
+          this.isEditingEntry && !this.resnapshot
+            ? this.entryForm
+            : { ...this.entryForm, shiftStart: s.shiftStart, workHours: s.workHours, lunchBreakMinutes: s.lunchBreakMinutes },
+          s.lateGraceMinutes || 0, s.shiftStart, this.leaveTypeOn(this.entryForm.date))
       : 0;
     if (!s || !this.entryForm.startTime || !this.entryForm.endTime) {
       this.preview = null;
